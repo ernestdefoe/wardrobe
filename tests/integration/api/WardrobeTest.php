@@ -351,7 +351,7 @@ class WardrobeTest extends TestCase
         );
 
         $theme = self::TAGS;
-        $this->assertTrue((fn () => $this->isStale($theme))->call($fresh), "The theme was built from sources older than the mark");
+        $this->assertTrue((fn () => $this->isStale($theme))->call($fresh), 'The theme was built from sources older than the mark');
     }
 
     #[Test]

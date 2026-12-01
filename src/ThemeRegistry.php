@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Wardrobe;
+namespace ErnestDefoe\Wardrobe;
 
 use Flarum\Extension\ExtensionManager;
 use Flarum\Settings\SettingsRepositoryInterface;

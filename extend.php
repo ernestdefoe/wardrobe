@@ -4,9 +4,9 @@
  * Wardrobe — several themes installed, one chosen per member.
  */
 
-use Ernestdefoe\Wardrobe\ApplyTheme;
-use Ernestdefoe\Wardrobe\InvalidateThemeAssets;
-use Ernestdefoe\Wardrobe\ThemeRegistry;
+use ErnestDefoe\Wardrobe\ApplyTheme;
+use ErnestDefoe\Wardrobe\InvalidateThemeAssets;
+use ErnestDefoe\Wardrobe\ThemeRegistry;
 use Flarum\Extend;
 use Flarum\Frontend\Event\AssetsRecompiled;
 

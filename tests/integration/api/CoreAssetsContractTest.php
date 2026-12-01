@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Wardrobe\Tests\integration\api;
+namespace ErnestDefoe\Wardrobe\Tests\integration\api;
 
-use Ernestdefoe\Wardrobe\CoreAssetSeam;
+use ErnestDefoe\Wardrobe\CoreAssetSeam;
 use Flarum\Frontend\AssetManager;
 use Flarum\Frontend\Assets;
 use Flarum\Frontend\Compiler\Source\SourceCollector;

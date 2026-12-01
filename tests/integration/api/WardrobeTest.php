@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Wardrobe\Tests\integration\api;
+namespace ErnestDefoe\Wardrobe\Tests\integration\api;
 
-use Ernestdefoe\Wardrobe\CoreAssetSeam;
-use Ernestdefoe\Wardrobe\ThemeAssets;
-use Ernestdefoe\Wardrobe\ThemeRegistry;
+use ErnestDefoe\Wardrobe\CoreAssetSeam;
+use ErnestDefoe\Wardrobe\ThemeAssets;
+use ErnestDefoe\Wardrobe\ThemeRegistry;
 use Flarum\Frontend\Compiler\VersionerInterface;
 use Flarum\Frontend\Event\AssetsRecompiled;
 use Flarum\Settings\DatabaseSettingsRepository;

@@ -24,12 +24,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Ernestdefoe\\Wardrobe\\": "src/"
-        }
+            "ErnestDefoe\\Wardrobe\\": "src/"
+        },
+        "files": ["compat.php"]
     },
     "autoload-dev": {
         "psr-4": {
-            "Ernestdefoe\\Wardrobe\\Tests\\": "tests/"
+            "ErnestDefoe\\Wardrobe\\Tests\\": "tests/"
         }
     },
     "extra": {

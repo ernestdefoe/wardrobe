@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Wardrobe;
+namespace ErnestDefoe\Wardrobe;
 
 use Flarum\Frontend\Compiler\CompilerInterface;
 use Flarum\Frontend\Compiler\Source\FileSource;

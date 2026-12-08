@@ -57,6 +57,9 @@ use Illuminate\Contracts\Cache\Repository as Cache;
  */
 class ThemeAssets
 {
+    /** Every theme bundle's file name starts with this: forum-theme-<id>.css/.js. */
+    public const PREFIX = 'forum-theme-';
+
     /** @var array<string, array{css: CompilerInterface, js: CompilerInterface}|null> */
     private array $compilers = [];
 
@@ -277,7 +280,7 @@ class ThemeAssets
             return $this->compilers[$themeId] = null;
         }
 
-        $assets = $this->seam->emptyAssets('forum-theme-'.preg_replace('/[^a-z0-9]+/i', '-', $themeId));
+        $assets = $this->seam->emptyAssets(self::PREFIX.preg_replace('/[^a-z0-9]+/i', '-', $themeId));
 
         $excluded = $this->excludedFor($themeId);
 

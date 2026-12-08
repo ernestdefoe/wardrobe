@@ -7,6 +7,7 @@
 use ErnestDefoe\Wardrobe\ApplyTheme;
 use ErnestDefoe\Wardrobe\InvalidateThemeAssets;
 use ErnestDefoe\Wardrobe\ThemeRegistry;
+use ErnestDefoe\Wardrobe\WardrobeServiceProvider;
 use Flarum\Extend;
 use Flarum\Frontend\Event\AssetsRecompiled;
 
@@ -54,6 +55,9 @@ return [
     (new Extend\Settings())
         ->default('wardrobe.allow_user_choice', '1')
         ->default('wardrobe.offer_flarum', '0'),
+
+    // Theme builds stay out of core's "assets updated, reload" token.
+    (new Extend\ServiceProvider())->register(WardrobeServiceProvider::class),
 
     // Core only rebuilds the asset sets it knows about, so the theme
     // stylesheets must be marked stale whenever the shared one is rebuilt.

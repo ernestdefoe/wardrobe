@@ -5,6 +5,7 @@ namespace ErnestDefoe\Wardrobe\Tests\integration\api;
 use ErnestDefoe\Wardrobe\CoreAssetSeam;
 use ErnestDefoe\Wardrobe\ThemeAssets;
 use ErnestDefoe\Wardrobe\ThemeRegistry;
+use Flarum\Frontend\Compiler\AssetsRevision;
 use Flarum\Frontend\Compiler\VersionerInterface;
 use Flarum\Frontend\Event\AssetsRecompiled;
 use Flarum\Settings\DatabaseSettingsRepository;
@@ -436,6 +437,61 @@ class WardrobeTest extends TestCase
         $this->nextRequest()->jsUrlFor(self::TAGS);
 
         $this->assertStringContainsString('wardrobeProbe', (string) file_get_contents($themeJs));
+    }
+
+    /** The asset revision a page booted with, from its payload. */
+    private function bootedRevision(string $html): string
+    {
+        $this->assertSame(1, preg_match('#"assetsRevision":"([^"]+)"#', $html, $m), 'The page carries an asset revision');
+
+        return $m[1];
+    }
+
+    /** The asset revision an API response reports: what the client compares against. */
+    private function apiRevision(): string
+    {
+        return $this->send(new ServerRequest([], [], '/api', 'GET'))->getHeaderLine('X-Flarum-Assets-Revision');
+    }
+
+    /**
+     * Core asks an open tab to reload when an API response reports a different
+     * asset revision from the one the page booted with. Theme bundles share
+     * the revision manifest and are built lazily, so every build moved it:
+     * the page that built a theme asked for a reload on its first request,
+     * and a member switching theme prompted every other open tab
+     * (Subarist, Discuss d/40118, with Canela).
+     */
+    #[Test]
+    public function building_a_theme_never_asks_open_tabs_to_reload()
+    {
+        $this->themes(default: self::FLAGS);
+        $this->app();
+
+        // The first view builds the default theme; its first API call must agree with it.
+        $html = $this->page();
+        $this->assertStringContainsString('/assets/forum-theme-'.self::FLAGS.'.css', $html);
+        $this->assertSame($this->bootedRevision($html), $this->apiRevision());
+
+        // Another visitor's choice builds a second theme: nobody's tab is told to reload.
+        $before = $this->apiRevision();
+        $this->page(cookies: ['wardrobe_theme' => self::TAGS]);
+        $versioner = $this->app()->getContainer()->make(VersionerInterface::class);
+        $this->assertNotNull($versioner->getRevision('forum-theme-'.self::TAGS.'.js'));
+        $this->assertSame($before, $this->apiRevision());
+    }
+
+    #[Test]
+    public function a_rebuild_of_the_shared_assets_still_asks_open_tabs_to_reload()
+    {
+        $this->themes();
+        $this->page();
+
+        $container = $this->app()->getContainer();
+        $before = $container->make(AssetsRevision::class)->token();
+
+        $container->make(VersionerInterface::class)->putRevision('forum.js', 'rebuilt');
+
+        $this->assertNotSame($before, $container->make(AssetsRevision::class)->token());
     }
 
     #[Test]

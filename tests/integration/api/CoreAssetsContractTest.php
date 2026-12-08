@@ -2,10 +2,14 @@
 
 namespace ErnestDefoe\Wardrobe\Tests\integration\api;
 
+use ErnestDefoe\Wardrobe\AssetsRevisionWithoutThemes;
 use ErnestDefoe\Wardrobe\CoreAssetSeam;
+use Flarum\Api\Middleware\AddAssetsRevisionHeader;
 use Flarum\Frontend\AssetManager;
 use Flarum\Frontend\Assets;
+use Flarum\Frontend\Compiler\AssetsRevision;
 use Flarum\Frontend\Compiler\Source\SourceCollector;
+use Flarum\Frontend\Content\CorePayload;
 use Flarum\Testing\integration\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -78,5 +82,26 @@ class CoreAssetsContractTest extends TestCase
 
         $this->assertSame([], $assets->sources['css']);
         $this->assertSame([], $assets->sources['js']);
+    }
+
+    /**
+     * AssetsRevisionWithoutThemes only takes effect because everything that
+     * reports the revision asks the container for AssetsRevision: the page
+     * payload and the API header (and flarum/realtime's push, the same way).
+     */
+    #[Test]
+    public function the_asset_revision_is_resolved_from_the_container_where_it_is_reported()
+    {
+        $this->assertInstanceOf(AssetsRevisionWithoutThemes::class, $this->app()->getContainer()->make(AssetsRevision::class));
+        $this->assertTrue(method_exists(AssetsRevision::class, 'tokenFor'));
+
+        foreach ([CorePayload::class, AddAssetsRevisionHeader::class] as $class) {
+            $types = array_map(
+                fn (\ReflectionParameter $p) => (string) $p->getType(),
+                (new \ReflectionMethod($class, '__construct'))->getParameters()
+            );
+
+            $this->assertContains(AssetsRevision::class, $types, "$class takes AssetsRevision by injection");
+        }
     }
 }
